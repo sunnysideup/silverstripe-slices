@@ -106,7 +106,7 @@ class Slice extends DataObject
         return $fields;
     }
 
-    public function onBeforeWrite()
+    protected function onBeforeWrite()
     {
         parent::onBeforeWrite();
 
@@ -378,17 +378,14 @@ class Slice extends DataObject
                 ),
                 $firstField
             );
-        } catch (Exception $e) {
-            $fields->addFieldToTab('Root.Main', new LiteralField(
-                self::class,
-                '<div class="message error"><strong>Unable to render slice preview:</strong> ' . htmlentities($e->getMessage()) . '</div>'
-            ), $firstField);
+        } catch (Exception $exception) {
+            $fields->addFieldToTab('Root.Main', LiteralField::create(self::class, '<div class="message error"><strong>Unable to render slice preview:</strong> ' . htmlentities($exception->getMessage()) . '</div>'), $firstField);
         }
 
         // Template selection
         $fields->addFieldToTab(
             'Root.Main',
-            new DropdownField('Template', 'Template/type', $this->getTemplateNames()),
+            DropdownField::create('Template', 'Template/type', $this->getTemplateNames()),
             $firstField
         );
 
@@ -396,14 +393,7 @@ class Slice extends DataObject
         if (isset($config['visualOptions'])) {
             $fields->addFieldToTab(
                 'Root.Main',
-                new ListboxField(
-                    'VisualOptions',
-                    'Visual Options',
-                    $config['visualOptions'],
-                    '',
-                    null,
-                    true
-                ),
+                ListboxField::create('VisualOptions', 'Visual Options', $config['visualOptions'], '', null, true),
                 $firstField
             );
         }
@@ -430,9 +420,7 @@ class Slice extends DataObject
      */
     protected function getSSViewer()
     {
-        return new SSViewer(
-            $this->getTemplateList()
-        );
+        return SSViewer::create($this->getTemplateList());
     }
 
     /**
@@ -522,15 +510,12 @@ class Slice extends DataObject
         $unconfigured = array_diff($inFieldList, $configured);
 
         if (Director::isDev()) {
-            $fields->addFieldToTab('Root.UnusedFields', new LiteralField(
-                'SlicesUnusedFieldsHelp',
-                <<<EOD
+            $fields->addFieldToTab('Root.UnusedFields', LiteralField::create('SlicesUnusedFieldsHelp', <<<EOD
 <div class="message" style="margin-top: 0">
     <p><strong>Note: this tab is only visible when in dev mode.</strong></p>
     <p>All fields that aren't configured in the selected slice template are dumped in here by <code>Slice::removeUnconfiguredFields</code></p>
 </div>
-EOD
-            ));
+EOD));
             foreach ($unconfigured as $fieldName) {
                 $fields->addFieldToTab('Root.UnusedFields', $fields->dataFieldByName($fieldName));
             }

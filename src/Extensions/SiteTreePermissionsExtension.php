@@ -2,7 +2,7 @@
 
 namespace Heyday\Slices\Extensions;
 
-use SilverStripe\ORM\DataExtension;
+use SilverStripe\Core\Extension;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
 
@@ -20,7 +20,7 @@ use SilverStripe\Security\Permission;
  * EXP: Check for use of $this->anyVar and replace with $this->anyVar[$this->owner->ID] or consider turning the class into a trait
  * ### @@@@ STOP REPLACEMENT @@@@ ###
  */
-class SiteTreePermissionsExtension extends DataExtension
+class SiteTreePermissionsExtension extends Extension
 {
     public function canView($member = null, $context = [])
     {
@@ -32,12 +32,12 @@ class SiteTreePermissionsExtension extends DataExtension
             return true;
         }
 
-        return $this->owner->canView($member);
+        return $this->getOwner()->canView($member);
     }
 
     public function canCreate($member = null, $context = [])
     {
-        return $this->owner->canEdit($member);
+        return $this->getOwner()->canEdit($member);
     }
 
     public function canEdit($member = null, $context = [])
@@ -50,7 +50,7 @@ class SiteTreePermissionsExtension extends DataExtension
             return true;
         }
 
-        return $this->owner->canEdit($member);
+        return $this->getOwner()->canEdit($member);
     }
 
     public function canDelete($member = null, $context = [])
@@ -63,6 +63,6 @@ class SiteTreePermissionsExtension extends DataExtension
             return true;
         }
 
-        return $this->owner->canEdit($member);
+        return $this->getOwner()->canEdit($member);
     }
 }

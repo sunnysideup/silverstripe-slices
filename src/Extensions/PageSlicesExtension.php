@@ -2,6 +2,7 @@
 
 namespace Heyday\Slices\Extensions;
 
+use SilverStripe\Core\Extension;
 use GridFieldDataObjectPreview;
 
 use Heyday\Slices\Form\SliceDetailsForm;
@@ -11,7 +12,6 @@ use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
 use SilverStripe\Forms\GridField\GridFieldDataColumns;
 use SilverStripe\Forms\GridField\GridFieldDeleteAction;
 use SilverStripe\Forms\GridField\GridFieldDetailForm;
-use SilverStripe\ORM\DataExtension;
 
 /**
  * Extension to add slice management to Page
@@ -25,7 +25,7 @@ use SilverStripe\ORM\DataExtension;
  * EXP: Check for use of $this->anyVar and replace with $this->anyVar[$this->owner->ID] or consider turning the class into a trait
  * ### @@@@ STOP REPLACEMENT @@@@ ###
  */
-class PageSlicesExtension extends DataExtension
+class PageSlicesExtension extends Extension
 {
     /**
      * @var DataObjectPreviewer
@@ -53,19 +53,14 @@ class PageSlicesExtension extends DataExtension
     public function addSlicesCmsTab(FieldList $fields, $tabName = 'Root.Slices', $dataList = null)
     {
         if (! $dataList) {
-            $dataList = $this->owner->Slices();
+            $dataList = $this->getOwner()->Slices();
         }
 
         $dataList = $dataList->setDataQueryParam(['Versioned.stage' => 'Stage']);
 
         $fields->addFieldToTab(
             $tabName,
-            $grid = new GridField(
-                'Slices',
-                'Slices',
-                $dataList,
-                $gridConfig = GridFieldConfig_RecordEditor::create()
-            )
+            $grid = GridField::create('Slices', 'Slices', $dataList, $gridConfig = GridFieldConfig_RecordEditor::create())
         );
 
         $gridConfig->addComponent(new GridFieldDataObjectPreview($this->previewer));
@@ -73,7 +68,7 @@ class PageSlicesExtension extends DataExtension
         // $gridConfig->addComponent(new GridFieldVersionedOrderableRows('Sort'));
         $gridConfig->removeComponentsByType(GridFieldDeleteAction::class);
         $gridConfig->removeComponentsByType(GridFieldDetailForm::class);
-        $gridConfig->addComponent(new SliceDetailsForm());
+        $gridConfig->addComponent(SliceDetailsForm::create());
 
         // Change columns displayed
         $dataColumns = $gridConfig->getComponentByType(GridFieldDataColumns::class);
