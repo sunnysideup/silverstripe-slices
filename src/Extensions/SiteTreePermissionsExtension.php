@@ -5,6 +5,7 @@ namespace Heyday\Slices\Extensions;
 use SilverStripe\Core\Extension;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
+use SilverStripe\Security\Security;
 
 /**
  * Apply the SiteTree edit/view/delete permissions/roles to any DataObject
@@ -17,7 +18,7 @@ class SiteTreePermissionsExtension extends Extension
     public function canView($member = null, $context = [])
     {
         if (! $member instanceof Member) {
-            $member = Member::currentUser();
+            $member = Security::getCurrentUser();
         }
 
         if (Permission::checkMember($member, 'SITETREE_VIEW_ALL')) {
@@ -35,7 +36,7 @@ class SiteTreePermissionsExtension extends Extension
     public function canEdit($member = null, $context = [])
     {
         if (! $member instanceof Member) {
-            $member = Member::currentUser();
+            $member = Security::getCurrentUser();
         }
 
         if (Permission::checkMember($member, 'SITETREE_EDIT_ALL')) {
@@ -48,7 +49,7 @@ class SiteTreePermissionsExtension extends Extension
     public function canDelete($member = null, $context = [])
     {
         if (! $member instanceof Member) {
-            $member = Member::currentUser();
+            $member = Security::getCurrentUser();
         }
 
         if (Permission::checkMember($member, 'SITETREE_EDIT_ALL')) {

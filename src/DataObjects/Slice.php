@@ -27,7 +27,6 @@ use SilverStripe\Forms\LiteralField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\View\Requirements;
 use SilverStripe\View\SSViewer;
-use SS_TemplateLoader;
 
 class Slice extends DataObject
 {
@@ -197,7 +196,7 @@ class Slice extends DataObject
 
         // The theme can be disabled when in the context of the CMS, which causes includes to fail
         $themeEnabled = Config::inst()->get(SSViewer::class, 'theme_enabled');
-        Config::modify()->update(SSViewer::class, 'theme_enabled', true);
+        Config::modify()->set(SSViewer::class, 'theme_enabled', true);
 
         $result = $this->customise([
             'Slice' => $this->forTemplate(),
@@ -215,7 +214,7 @@ class Slice extends DataObject
         Requirements::restore();
 
         // Restore previous theme_enabled setting
-        Config::modify()->update(SSViewer::class, 'theme_enabled', $themeEnabled);
+        Config::modify()->set(SSViewer::class, 'theme_enabled', $themeEnabled);
 
         return $result;
     }
@@ -415,18 +414,15 @@ class Slice extends DataObject
      */
     protected function getTemplateList()
     {
-        $templates = SS_TemplateLoader::instance()->findTemplates(
-            $tryTemplates = $this->getTemplateSearchNames(),
-            Config::inst()->get(SSViewer::class, 'theme')
-        );
+        $tryTemplates = $this->getTemplateSearchNames();
 
-        if (! $templates) {
+        if (! SSViewer::hasTemplate($tryTemplates)) {
             throw new Exception(
                 'Can\'t find a template from list: "' . implode('", "', $tryTemplates) . '"'
             );
         }
 
-        return reset($templates);
+        return $tryTemplates;
     }
 
     /**
