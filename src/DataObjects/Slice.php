@@ -259,7 +259,7 @@ class Slice extends DataObject
      *
      * @return HTMLText
      */
-    public function forTemplate()
+    public function forTemplate(): string
     {
 
         /**
