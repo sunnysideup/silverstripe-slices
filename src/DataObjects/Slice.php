@@ -96,7 +96,7 @@ class Slice extends DataObject
         if (isset($config['fields']) && count($config['fields'])) {
             $tabFields = $fields->findOrMakeTab('Root.Main')->FieldList();
 
-            if ($tabFields->dataFields()) {
+            if ($tabFields->getDataFields()) {
                 $tabFields->changeFieldOrder($this->getConfiguredFieldNames($config));
             }
         }
@@ -506,7 +506,7 @@ class Slice extends DataObject
     protected function removeUnconfiguredFields(FieldList $fields, array $templateConfig)
     {
         $configured = $this->getConfiguredFieldNames($templateConfig);
-        $inFieldList = array_keys($fields->dataFields());
+        $inFieldList = array_keys($fields->getDataFields());
         $unconfigured = array_diff($inFieldList, $configured);
 
         if (Director::isDev()) {
