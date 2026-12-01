@@ -547,7 +547,7 @@ EOD));
             foreach ($config['fields'] as $key => $fieldConfig) {
                 $field = $fields->dataFieldByName($key);
 
-                if ($field && isset($fieldConfig[$settingKey])) {
+                if ($field instanceof FormField && isset($fieldConfig[$settingKey])) {
                     call_user_func($callback, $field, $fieldConfig);
                 }
             }
