@@ -17,7 +17,7 @@
   ],
   "require": {
     "symbiote/silverstripe-gridfieldextensions": "*",
-    "sunnysideup/dataobjectpreview": "5.x-dev",
+    "sunnysideup/dataobjectpreview": "dev-main",
     "silverstripe/recipe-cms": "^4.0 || ^5.0"
   },
   "extra": {
