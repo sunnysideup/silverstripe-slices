@@ -1,4 +1,5 @@
-SilverStripe\ORM\DatabaseAdmin:
+
+SilverStripe\Dev\Command\DbBuild:
   classname_value_remapping:
     SiteTreePermissionsExtension: Heyday\Slices\Extensions\SiteTreePermissionsExtension
     PageSlicesExtension: Heyday\Slices\Extensions\PageSlicesExtension

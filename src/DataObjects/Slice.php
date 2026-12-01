@@ -27,7 +27,6 @@ use SilverStripe\Forms\LiteralField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\View\Requirements;
 use SilverStripe\View\SSViewer;
-use SS_TemplateLoader;
 
 class Slice extends DataObject
 {
@@ -40,38 +39,14 @@ class Slice extends DataObject
         'previewer' => '%$DataObjectPreviewer',
     ];
 
-    /**
-     * ### @@@@ START REPLACEMENT @@@@ ###
-     * OLD: private static $db (case sensitive)
-     * NEW:
-    private static $db (COMPLEX)
-     * EXP: Check that is class indeed extends DataObject and that it is not a data-extension!
-     * ### @@@@ STOP REPLACEMENT @@@@ ###
-     */
     private static $table_name = 'Slice';
 
-    /**
-     * ### @@@@ START REPLACEMENT @@@@ ###
-     * WHY: upgrade to SS4
-     * OLD: private static $db = (case sensitive)
-     * NEW: private static $db = (COMPLEX)
-     * EXP: Make sure to add a private static $table_name!
-     * ### @@@@ STOP REPLACEMENT @@@@ ###
-     */
     private static $db = [
         'Template' => 'Varchar(255)',
         'VisualOptions' => 'Varchar(255)',
         'Sort' => 'Int',
     ];
 
-    /**
-     * ### @@@@ START REPLACEMENT @@@@ ###
-     * WHY: upgrade to SS4
-     * OLD: private static $has_one = (case sensitive)
-     * NEW: private static $has_one = (COMPLEX)
-     * EXP: Make sure to add a private static $table_name!
-     * ### @@@@ STOP REPLACEMENT @@@@ ###
-     */
     private static $has_one = [
         'Parent' => 'Page',
     ];
@@ -96,7 +71,7 @@ class Slice extends DataObject
         if (isset($config['fields']) && count($config['fields'])) {
             $tabFields = $fields->findOrMakeTab('Root.Main')->FieldList();
 
-            if ($tabFields->dataFields()) {
+            if ($tabFields->getDataFields()) {
                 $tabFields->changeFieldOrder($this->getConfiguredFieldNames($config));
             }
         }
@@ -106,7 +81,7 @@ class Slice extends DataObject
         return $fields;
     }
 
-    public function onBeforeWrite()
+    protected function onBeforeWrite()
     {
         parent::onBeforeWrite();
 
@@ -221,7 +196,7 @@ class Slice extends DataObject
 
         // The theme can be disabled when in the context of the CMS, which causes includes to fail
         $themeEnabled = Config::inst()->get(SSViewer::class, 'theme_enabled');
-        Config::modify()->update(SSViewer::class, 'theme_enabled', true);
+        Config::modify()->set(SSViewer::class, 'theme_enabled', true);
 
         $result = $this->customise([
             'Slice' => $this->forTemplate(),
@@ -239,7 +214,7 @@ class Slice extends DataObject
         Requirements::restore();
 
         // Restore previous theme_enabled setting
-        Config::modify()->update(SSViewer::class, 'theme_enabled', $themeEnabled);
+        Config::modify()->set(SSViewer::class, 'theme_enabled', $themeEnabled);
 
         return $result;
     }
@@ -259,7 +234,7 @@ class Slice extends DataObject
      *
      * @return HTMLText
      */
-    public function forTemplate()
+    public function forTemplate(): string
     {
 
         /**
@@ -304,24 +279,8 @@ class Slice extends DataObject
             'fieldClass',
             function (FormField $field, array $config) use ($fields) {
 
-                /**
-                 * ### @@@@ START REPLACEMENT @@@@ ###
-                 * WHY: upgrade to SS4
-                 * OLD: $className (case sensitive)
-                 * NEW: $className (COMPLEX)
-                 * EXP: Check if the class name can still be used as such
-                 * ### @@@@ STOP REPLACEMENT @@@@ ###
-                 */
                 $className = $config['fieldClass'];
 
-                /**
-                 * ### @@@@ START REPLACEMENT @@@@ ###
-                 * WHY: upgrade to SS4
-                 * OLD: $className (case sensitive)
-                 * NEW: $className (COMPLEX)
-                 * EXP: Check if the class name can still be used as such
-                 * ### @@@@ STOP REPLACEMENT @@@@ ###
-                 */
                 $fields->replaceField($field->getName(), $className::create($field->getName()));
             }
         );
@@ -378,17 +337,14 @@ class Slice extends DataObject
                 ),
                 $firstField
             );
-        } catch (Exception $e) {
-            $fields->addFieldToTab('Root.Main', new LiteralField(
-                self::class,
-                '<div class="message error"><strong>Unable to render slice preview:</strong> ' . htmlentities($e->getMessage()) . '</div>'
-            ), $firstField);
+        } catch (Exception $exception) {
+            $fields->addFieldToTab('Root.Main', LiteralField::create(self::class, '<div class="message error"><strong>Unable to render slice preview:</strong> ' . htmlentities($exception->getMessage()) . '</div>'), $firstField);
         }
 
         // Template selection
         $fields->addFieldToTab(
             'Root.Main',
-            new DropdownField('Template', 'Template/type', $this->getTemplateNames()),
+            DropdownField::create('Template', 'Template/type', $this->getTemplateNames()),
             $firstField
         );
 
@@ -396,14 +352,7 @@ class Slice extends DataObject
         if (isset($config['visualOptions'])) {
             $fields->addFieldToTab(
                 'Root.Main',
-                new ListboxField(
-                    'VisualOptions',
-                    'Visual Options',
-                    $config['visualOptions'],
-                    '',
-                    null,
-                    true
-                ),
+                ListboxField::create('VisualOptions', 'Visual Options', $config['visualOptions'], '', null, true),
                 $firstField
             );
         }
@@ -430,9 +379,7 @@ class Slice extends DataObject
      */
     protected function getSSViewer()
     {
-        return new SSViewer(
-            $this->getTemplateList()
-        );
+        return SSViewer::create($this->getTemplateList());
     }
 
     /**
@@ -467,18 +414,15 @@ class Slice extends DataObject
      */
     protected function getTemplateList()
     {
-        $templates = SS_TemplateLoader::instance()->findTemplates(
-            $tryTemplates = $this->getTemplateSearchNames(),
-            Config::inst()->get(SSViewer::class, 'theme')
-        );
+        $tryTemplates = $this->getTemplateSearchNames();
 
-        if (! $templates) {
+        if (! SSViewer::hasTemplate($tryTemplates)) {
             throw new Exception(
                 'Can\'t find a template from list: "' . implode('", "', $tryTemplates) . '"'
             );
         }
 
-        return reset($templates);
+        return $tryTemplates;
     }
 
     /**
@@ -518,19 +462,16 @@ class Slice extends DataObject
     protected function removeUnconfiguredFields(FieldList $fields, array $templateConfig)
     {
         $configured = $this->getConfiguredFieldNames($templateConfig);
-        $inFieldList = array_keys($fields->dataFields());
+        $inFieldList = array_keys($fields->getDataFields());
         $unconfigured = array_diff($inFieldList, $configured);
 
         if (Director::isDev()) {
-            $fields->addFieldToTab('Root.UnusedFields', new LiteralField(
-                'SlicesUnusedFieldsHelp',
-                <<<EOD
+            $fields->addFieldToTab('Root.UnusedFields', LiteralField::create('SlicesUnusedFieldsHelp', <<<EOD
 <div class="message" style="margin-top: 0">
     <p><strong>Note: this tab is only visible when in dev mode.</strong></p>
     <p>All fields that aren't configured in the selected slice template are dumped in here by <code>Slice::removeUnconfiguredFields</code></p>
 </div>
-EOD
-            ));
+EOD));
             foreach ($unconfigured as $fieldName) {
                 $fields->addFieldToTab('Root.UnusedFields', $fields->dataFieldByName($fieldName));
             }
@@ -562,7 +503,7 @@ EOD
             foreach ($config['fields'] as $key => $fieldConfig) {
                 $field = $fields->dataFieldByName($key);
 
-                if ($field && isset($fieldConfig[$settingKey])) {
+                if ($field instanceof FormField && isset($fieldConfig[$settingKey])) {
                     call_user_func($callback, $field, $fieldConfig);
                 }
             }
